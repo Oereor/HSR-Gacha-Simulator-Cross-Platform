@@ -66,7 +66,7 @@ function onImgError(e: Event): void {
 
 <template>
   <div
-    class="flex items-center rounded-lg p-3 min-w-[220px] max-w-[300px] mx-auto transition-colors"
+    class="flex items-center rounded-lg p-3 w-full transition-colors"
     :style="{ border: `2px solid ${rarityBorderColor}`, backgroundColor: '#16213e' }"
   >
     <!-- Path icon (left) -->
