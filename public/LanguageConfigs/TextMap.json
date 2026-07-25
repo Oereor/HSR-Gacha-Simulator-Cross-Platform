@@ -1048,6 +1048,10 @@
       "en": "Next ►",
       "zh": "下一个 ►"
     },
+    "ui.button.close_panel": {
+      "en": "Close Panel",
+      "zh": "关闭面板"
+    },
     "ui.pity.gold_pity": {
       "en": "Gold pity:",
       "zh": "五星保底："
@@ -1107,6 +1111,10 @@
     "ui.stats.avg_rateup": {
       "en": "Avg pulls per rate-up: {0}",
       "zh": "平均出UP抽数：{0}"
+    },
+    "ui.tenpull.enable_label": {
+      "en": "Show all 10 results after x10 pull",
+      "zh": "十连抽后显示全部结果"
     },
     "ui.result.default": {
       "en": "Pull to begin",

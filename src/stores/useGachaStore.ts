@@ -84,6 +84,22 @@ export const useGachaStore = defineStore('gacha', () => {
   /** Monotonically incrementing counter that bumps after every pull/reset, forcing reactive recomputation. */
   const statsTick = ref(0);
 
+  /** Snapshot of the last 10-pull results. Empty array = panel hidden. */
+  const tenPullResults = ref<ItemData[]>([]);
+
+  /** Whether the 10-pull results panel is enabled. Persisted to localStorage. */
+  const TOGGLE_STORAGE_KEY = 'hsr-gacha-simulator:tenPullPanelEnabled';
+
+  function loadTenPullPanelEnabled(): boolean {
+    try {
+      const saved = localStorage.getItem(TOGGLE_STORAGE_KEY);
+      if (saved !== null) return saved === 'true';
+    } catch { /* best-effort */ }
+    return true; // default: enabled
+  }
+
+  const tenPullPanelEnabled = ref<boolean>(loadTenPullPanelEnabled());
+
   // ═══════════════════════════════════════════════════════════════
   //  Initialization (replaces MainViewModel.InitializeSystems)
   // ═══════════════════════════════════════════════════════════════
@@ -194,6 +210,7 @@ export const useGachaStore = defineStore('gacha', () => {
 
   function selectBanner(index: number): void {
     if (index < 0 || index >= banners.value.length) return;
+    tenPullResults.value = [];
     selectedBannerIndex.value = index;
     currentResultIndex.value = -1;
     selectedHistoryIndex.value = -1;
@@ -211,8 +228,14 @@ export const useGachaStore = defineStore('gacha', () => {
 
     if (count === 1) {
       sys.pull();
+      tenPullResults.value = [];  // dismiss panel if open
     } else {
-      sys.pull10();
+      const results = sys.pull10();
+      if (tenPullPanelEnabled.value) {
+        tenPullResults.value = [...results];  // snapshot for panel
+      } else {
+        tenPullResults.value = [];
+      }
     }
 
     currentResultIndex.value = sys.History.length - 1;
@@ -243,12 +266,27 @@ export const useGachaStore = defineStore('gacha', () => {
     const sys = currentSystem.value;
     if (!sys) return;
     sys.reset();
+    tenPullResults.value = [];
     const bannerName = selectedBanner.value?.displayName ?? l10n.get('ui.banner.ordinary');
     currentResultIndex.value = -1;
     selectedHistoryIndex.value = -1;
     historyRows.value = [];
     statusText.value = l10n.get('ui.status.banner_reset', bannerName);
     statsTick.value++;
+  }
+
+  function closeTenPullPanel(): void {
+    tenPullResults.value = [];
+  }
+
+  function setTenPullPanelEnabled(enabled: boolean): void {
+    tenPullPanelEnabled.value = enabled;
+    try {
+      localStorage.setItem(TOGGLE_STORAGE_KEY, String(enabled));
+    } catch { /* best-effort */ }
+    if (!enabled) {
+      tenPullResults.value = [];  // dismiss open panel
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -434,5 +472,6 @@ export const useGachaStore = defineStore('gacha', () => {
     initialize, selectBanner, pull, resetCurrentBanner,
     navigatePrev, navigateNext, navigateTo, reloadAllHistory, clearHistory,
     addCustomBanner, removeCustomBanner,
+    tenPullResults, tenPullPanelEnabled, closeTenPullPanel, setTenPullPanelEnabled,
   };
 });
