@@ -20,7 +20,7 @@ function close() {
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
     @click.self="close"
   >
-    <div class="bg-card-bg border border-card-border rounded-lg p-6 max-w-[700px] max-h-[90vh] overflow-y-auto shadow-xl">
+    <div class="bg-card-bg border border-card-border rounded-lg p-6 max-w-[1100px] max-h-[90vh] overflow-y-auto shadow-xl">
       <!-- 5 rows × 2 columns -->
       <div class="grid grid-cols-2 gap-4 mb-4">
         <TenPullCard
