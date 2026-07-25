@@ -11,6 +11,7 @@ import ResultCard from '@/components/ResultCard.vue';
 import ResultNavigator from '@/components/ResultNavigator.vue';
 import HistoryTable from '@/components/HistoryTable.vue';
 import AppStatusBar from '@/components/AppStatusBar.vue';
+import TenPullPanel from '@/components/TenPullPanel.vue';
 
 const gacha = useGachaStore();
 const l10n = useLocalizationService();
@@ -59,6 +60,9 @@ watchEffect(() => {
         <HistoryTable />
       </div>
       <AppStatusBar />
+
+      <!-- 10-pull results panel (modal overlay) -->
+      <TenPullPanel />
     </template>
   </div>
 </template>

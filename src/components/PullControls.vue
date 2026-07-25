@@ -13,6 +13,11 @@ const showResetConfirm = ref(false);
 
 const bannerName = computed(() => gacha.selectedBanner?.displayName ?? '');
 
+const panelEnabled = computed({
+  get: () => gacha.tenPullPanelEnabled,
+  set: (val: boolean) => gacha.setTenPullPanelEnabled(val),
+});
+
 function onResetClick() {
   showResetConfirm.value = true;
 }
@@ -56,6 +61,22 @@ function onResetCancel() {
     >
       {{ l10n.get('ui.button.reset_banner') }}
     </button>
+
+    <!-- 10-pull panel toggle -->
+    <label class="flex items-center gap-2 mb-4 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        v-model="panelEnabled"
+        class="sr-only peer"
+      />
+      <div class="relative w-9 h-5 bg-gray-600 rounded-full
+                  peer-checked:bg-gold peer-focus:outline-none
+                  after:content-[''] after:absolute after:top-0.5 after:start-[2px]
+                  after:bg-white after:rounded-full after:h-4 after:w-4
+                  after:transition-all peer-checked:after:translate-x-full">
+      </div>
+      <span class="text-sm text-text-dim">{{ l10n.get('ui.tenpull.enable_label') }}</span>
+    </label>
 
     <!-- Pity display -->
     <div class="space-y-1 text-sm">
