@@ -419,6 +419,20 @@
         "path": "Erudition",
         "element-type": "Fire"
     },
+    {
+        "type": "Avatar",
+        "rarity": "Gold",
+        "name": "Rin Tohsaka",
+        "path": "Erudition",
+        "element-type": "Quantum"
+    },
+    {
+        "type": "Avatar",
+        "rarity": "Gold",
+        "name": "Gilgamesh",
+        "path": "Destruction",
+        "element-type": "Lightning"
+    },
 
     {
         "type": "LightCone",
@@ -779,5 +793,17 @@
         "rarity": "Gold",
         "name": "A Star That Lights the Night",
         "path": "Erudition"
+    },
+    {
+        "type": "LightCone",
+        "rarity": "Gold",
+        "name": "Flickering Stars",
+        "path": "Erudition"
+    },
+    {
+        "type": "LightCone",
+        "rarity": "Gold",
+        "name": "I Am As You Behold",
+        "path": "Destruction"
     }
 ]

@@ -93,6 +93,67 @@ describe('gacha store reactivity', () => {
     expect(pity.total).toBe(0);
   });
 
+  it.each([
+    {
+      name: 'one gold',
+      batch: [blue, purple, blue, gold, blue, blue, blue, blue, blue, blue],
+      expectedBatchIndex: 3,
+    },
+    {
+      name: 'multiple golds',
+      batch: [blue, gold, blue, blue, gold, blue, blue, gold, blue, blue],
+      expectedBatchIndex: 7,
+    },
+    {
+      name: 'gold as the final result',
+      batch: [blue, purple, blue, blue, blue, blue, blue, blue, blue, gold],
+      expectedBatchIndex: 9,
+    },
+  ])('selects the latest gold when closing a batch with $name', ({
+    batch,
+    expectedBatchIndex,
+  }) => {
+    const gacha = useGachaStore();
+    const currentSystem = system();
+    const previousResults = [blue, purple];
+    currentSystem.History.push(...previousResults, ...batch);
+    gacha.banners.push({
+      system: currentSystem,
+      bannerKey: 'ordinary',
+      displayName: 'Ordinary',
+    });
+    gacha.tenPullResults.push(...batch);
+    gacha.currentResultIndex = currentSystem.History.length - 1;
+
+    gacha.closeTenPullPanel();
+
+    expect(gacha.currentResultIndex).toBe(
+      previousResults.length + expectedBatchIndex,
+    );
+    expect(gacha.selectedHistoryIndex).toBe(-1);
+    expect(gacha.tenPullResults).toEqual([]);
+  });
+
+  it('keeps the newest result selected when closing a batch without gold', () => {
+    const gacha = useGachaStore();
+    const currentSystem = system();
+    const batch = [blue, purple, blue, blue, blue, blue, blue, blue, blue, blue];
+    currentSystem.History.push(...batch);
+    gacha.banners.push({
+      system: currentSystem,
+      bannerKey: 'ordinary',
+      displayName: 'Ordinary',
+    });
+    gacha.tenPullResults.push(...batch);
+    gacha.currentResultIndex = currentSystem.History.length - 1;
+
+    gacha.closeTenPullPanel();
+
+    expect(gacha.currentResultIndex).toBe(currentSystem.History.length - 1);
+    expect(gacha.selectedHistoryIndex).toBe(-1);
+    expect(gacha.tenPullResults).toEqual([]);
+  });
+
   it('keeps history and navigation independent between banners', () => {
     const gacha = useGachaStore();
     gacha.banners.push(
