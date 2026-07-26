@@ -2,14 +2,62 @@ import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
 import { useGachaStore } from './useGachaStore';
 import { useLocalizationService } from '@/services/useLocalizationService';
+import { ItemRarity } from '@/types';
 
 export const usePityStatsStore = defineStore('pityStats', () => {
   const gacha = useGachaStore();
   const l10n = useLocalizationService();
 
-  const sys = computed(() => {
-    void gacha.statsTick; // establish reactive dependency on every pull/reset
-    return gacha.currentSystem;
+  const sys = computed(() => gacha.currentSystem);
+
+  const summary = computed(() => {
+    const s = sys.value;
+    if (!s) {
+      return {
+        total: 0,
+        gold: 0,
+        purple: 0,
+        blue: 0,
+        missedGold: 0,
+        rateUpGold: 0,
+        lastGoldPullIndex: 0,
+      };
+    }
+
+    let gold = 0;
+    let purple = 0;
+    let blue = 0;
+    let lastGoldPullIndex = 0;
+
+    for (let index = 0; index < s.History.length; index++) {
+      switch (s.History[index].Rarity) {
+        case ItemRarity.Gold:
+          gold++;
+          lastGoldPullIndex = index + 1;
+          break;
+        case ItemRarity.Purple:
+          purple++;
+          break;
+        case ItemRarity.Blue:
+          blue++;
+          break;
+      }
+    }
+
+    let missedGold = 0;
+    for (const record of s.goldItemRecordList) {
+      if (record.isMissed) missedGold++;
+    }
+
+    return {
+      total: s.History.length,
+      gold,
+      purple,
+      blue,
+      missedGold,
+      rateUpGold: s.hasEventItems ? gold - missedGold : 0,
+      lastGoldPullIndex,
+    };
   });
 
   // ── Pity: Gold ─────────────────────────────────────────────────
@@ -42,10 +90,10 @@ export const usePityStatsStore = defineStore('pityStats', () => {
   );
 
   // ── Statistics ─────────────────────────────────────────────────
-  const total = computed(() => sys.value?.totalPulls ?? 0);
-  const goldCount = computed(() => sys.value?.goldCount ?? 0);
-  const purpleCount = computed(() => sys.value?.purpleCount ?? 0);
-  const blueCount = computed(() => sys.value?.blueCount ?? 0);
+  const total = computed(() => summary.value.total);
+  const goldCount = computed(() => summary.value.gold);
+  const purpleCount = computed(() => summary.value.purple);
+  const blueCount = computed(() => summary.value.blue);
 
   const goldRate = computed(() => {
     const t = total.value;
@@ -67,16 +115,16 @@ export const usePityStatsStore = defineStore('pityStats', () => {
   const missedGoldStats = computed(() => {
     const s = sys.value;
     if (!s || !s.hasEventItems) return '';
-    const gold = s.goldCount;
+    const gold = summary.value.gold;
     if (gold === 0) return '';
-    const missed = s.missedGoldCount;
+    const missed = summary.value.missedGold;
     const rate = (missed * 100 / gold).toFixed(1);
     return l10n.get('ui.stats.missed', missed, gold, Number(rate));
   });
 
   const showMissedStats = computed(() => {
     const s = sys.value;
-    return s !== null && s.hasEventItems && s.goldCount > 0;
+    return s !== null && s.hasEventItems && summary.value.gold > 0;
   });
 
   // ── Average pull statistics ─────────────────────────────────────
@@ -88,15 +136,14 @@ export const usePityStatsStore = defineStore('pityStats', () => {
   const showAvgGold = ref(false);
 
   watch(
-    () => sys.value?.goldCount ?? 0,
+    () => summary.value.gold,
     (gc) => {
-      const s = sys.value;
-      if (!s || gc === 0) {
+      if (!sys.value || gc === 0) {
         avgGoldPullText.value = '';
         showAvgGold.value = false;
         return;
       }
-      const avg = s.averageGoldPullNumber;
+      const avg = summary.value.lastGoldPullIndex / gc;
       avgGoldPullText.value = l10n.get('ui.stats.avg_gold', avg.toFixed(1));
       showAvgGold.value = true;
     },
@@ -109,15 +156,16 @@ export const usePityStatsStore = defineStore('pityStats', () => {
   // off-rate gold is pulled (lastGoldPullIndex moves forward while
   // rateUpGoldCount stays the same, so the quotient still changes).
   watch(
-    () => sys.value?.goldCount ?? 0,
+    () => summary.value.gold,
     (_gc) => {
       const s = sys.value;
-      if (!s || !s.hasEventItems || s.rateUpGoldCount === 0) {
+      const rateUpGold = summary.value.rateUpGold;
+      if (!s || !s.hasEventItems || rateUpGold === 0) {
         avgRateUpPullText.value = '';
         showAvgRateUp.value = false;
         return;
       }
-      const avg = s.averageRateUpPullNumber;
+      const avg = summary.value.lastGoldPullIndex / rateUpGold;
       avgRateUpPullText.value = l10n.get('ui.stats.avg_rateup', avg.toFixed(1));
       showAvgRateUp.value = true;
     },

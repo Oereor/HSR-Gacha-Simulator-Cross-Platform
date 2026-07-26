@@ -23,11 +23,8 @@ function getPullColor(count: number): string {
  * 1 pull → 0%, 90 pulls → 100%.
  */
 function getBarWidthPercent(count: number): string {
-  const minW = 0;
-  const maxW = 100;
   const clamped = Math.max(1, Math.min(90, count));
-  const pct = minW + ((clamped - 1) / 89) * (maxW - minW);
-  return `${Math.round(pct)}%`;
+  return `${Math.round(((clamped - 1) / 89) * 100)}%`;
 }
 
 /** Gold records in chronological order, latest first (matching history list). */

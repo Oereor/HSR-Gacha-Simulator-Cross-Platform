@@ -85,8 +85,6 @@ export interface GoldItemRecord {
 export interface EventPoolConfigEntry {
   /** Stable key, e.g. "cyrene_avatar". Used for localization lookup via `ui.banner.<key>`. */
   BannerKey: string;
-  /** English display title, e.g. "Cyrene (Avatar)". Fallback when localization key is missing. */
-  BannerTitle: string;
   /** All items in this banner's pool (gold + purple, avatar + light cone). */
   Items: ItemData[];
 }
@@ -109,19 +107,6 @@ export interface EventPoolEntryDto {
   'banner-title': string;
   enabled: boolean;
   items: ItemDataDto[];
-}
-
-// ── Lookup type used by PoolDataService ────────────────────────────
-
-/**
- * Two-level lookup: (ItemType, ItemRarity) → item name → full ItemData.
- * Used as the master reference when enriching event-banner simplified items.
- */
-export type MasterLookup = Map<string, Map<string, ItemData>>;
-
-/** Serialize an (ItemType, ItemRarity) pair into a composite key string. */
-export function masterLookupKey(type: ItemType, rarity: ItemRarity): string {
-  return `${type}|${rarity}`;
 }
 
 // ── Custom pool types ────────────────────────────────────────────────

@@ -2,7 +2,6 @@
 import { watchEffect } from 'vue';
 import { useGachaStore } from '@/stores/useGachaStore';
 import { useLocalizationService } from '@/services/useLocalizationService';
-import { useAppInit } from '@/composables/useAppInit';
 import BannerStrip from '@/components/BannerStrip.vue';
 import PullControls from '@/components/PullControls.vue';
 import GoldItemStats from '@/components/GoldItemStats.vue';
@@ -15,8 +14,6 @@ import TenPullPanel from '@/components/TenPullPanel.vue';
 
 const gacha = useGachaStore();
 const l10n = useLocalizationService();
-
-useAppInit();
 
 watchEffect(() => {
   document.title = l10n.get('ui.window.title');

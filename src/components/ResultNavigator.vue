@@ -1,11 +1,18 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useGachaStore } from '@/stores/useGachaStore';
-import { useResultCardStore } from '@/stores/useResultCardStore';
 import { useLocalizationService } from '@/services/useLocalizationService';
 
 const gacha = useGachaStore();
-const resultCard = useResultCardStore();
 const l10n = useLocalizationService();
+
+const indexText = computed(() => {
+  const system = gacha.currentSystem;
+  const index = gacha.currentResultIndex;
+  return system && system.History.length > 0 && index >= 0
+    ? l10n.get('ui.result.pull_number', index + 1, system.History.length)
+    : '';
+});
 </script>
 
 <template>
@@ -18,7 +25,7 @@ const l10n = useLocalizationService();
     </button>
 
     <span class="text-text-dim text-sm min-w-[100px] text-center">
-      {{ resultCard.indexText }}
+      {{ indexText }}
     </span>
 
     <button

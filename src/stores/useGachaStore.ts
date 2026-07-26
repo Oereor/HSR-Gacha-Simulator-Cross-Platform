@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia';
-import { ref, computed, shallowRef } from 'vue';
+import { ref, computed } from 'vue';
 import { GachaSystem } from '@/engine/GachaSystem';
-import { GachaType, ItemType, ItemRarity, PathType, ElementType, type ItemData, type EventPoolConfigEntry, type CustomPoolConfigDto } from '@/types';
+import { GachaType, ItemType, ItemRarity, ElementType, type ItemData, type CustomPoolConfigDto } from '@/types';
 import { loadFromFile, buildMasterLookup, loadEventPoolConfigs, toItemData } from '@/services/usePoolDataService';
 import { useLocalizationService } from '@/services/useLocalizationService';
-import { rarityToStars as rarityToStarsFn, getRarityForegroundColor, getElementColor } from '@/composables/useRarityColors';
+import { rarityToStars as rarityToStarsFn } from '@/composables/useRarityColors';
 import { formatPath as formatPathFn, formatElement as formatElementFn } from '@/utils/formatters';
 
 const l10n = useLocalizationService();
@@ -18,10 +18,6 @@ export interface BannerDescriptor {
   system: GachaSystem;
   /** Stable key for localization, e.g. "cyrene_avatar". */
   bannerKey: string;
-  /** English display title — fallback if loc key is missing. */
-  bannerTitle: string;
-  /** Determines probability model. */
-  gachaType: GachaType;
   /** Localized display name (reactive). */
   displayName: string;
   /** True if this banner was created by the user (not built-in). */
@@ -46,6 +42,11 @@ export interface HistoryRow {
 }
 
 export const useGachaStore = defineStore('gacha', () => {
+  let standardGoldLightCones: readonly ItemData[] = [];
+  let celestialGoldItems: readonly ItemData[] = [];
+  let standardPurpleItems: readonly ItemData[] = [];
+  let standardBlueItems: readonly ItemData[] = [];
+
   // ── Banners ────────────────────────────────────────────────────
   /** All banner descriptors (ordinary, all-gold, event banners). */
   const banners = ref<BannerDescriptor[]>([]);
@@ -63,10 +64,6 @@ export const useGachaStore = defineStore('gacha', () => {
   const currentSystem = computed(() =>
     selectedBanner.value?.system ?? null
   );
-  const currentBannerKey = computed(() =>
-    selectedBanner.value?.bannerKey ?? 'ordinary'
-  );
-
   // ── History ────────────────────────────────────────────────────
   /** Rows displayed in the history table (newest first). */
   const historyRows = ref<HistoryRow[]>([]);
@@ -80,9 +77,6 @@ export const useGachaStore = defineStore('gacha', () => {
 
   // ── Status ─────────────────────────────────────────────────────
   const statusText = ref('');
-
-  /** Monotonically incrementing counter that bumps after every pull/reset, forcing reactive recomputation. */
-  const statsTick = ref(0);
 
   /** Snapshot of the last 10-pull results. Empty array = panel hidden. */
   const tenPullResults = ref<ItemData[]>([]);
@@ -126,48 +120,47 @@ export const useGachaStore = defineStore('gacha', () => {
       const allGoldAvatars   = allGold.filter(i => i.Type === ItemType.Avatar);
       const allGoldLightCones = allGold.filter(i => i.Type === ItemType.LightCone);
 
-      // Helper to create a system
+      const ordinaryGoldItems = [...goldAvatars, ...goldLightCones];
+      const allGoldItems = [...allGoldAvatars, ...allGoldLightCones];
+      standardGoldLightCones = goldLightCones;
+      celestialGoldItems = celestialGold;
+      standardPurpleItems = [...purpleAvatars, ...purpleLightCones];
+      standardBlueItems = blueItems;
+
       function createSystem(
         type: GachaType,
+        goldPool: readonly ItemData[],
         eventGold: ItemData[],
         eventPurple: ItemData[],
-        celestial: ItemData[] = [],
       ): GachaSystem {
-        const sys = GachaSystem.create(type);
-        sys.loadPools(
-          goldAvatars, goldLightCones, celestial,
-          eventGold, purpleAvatars, purpleLightCones,
-          eventPurple, blueItems,
+        return new GachaSystem(
+          type,
+          goldPool,
+          eventGold,
+          standardPurpleItems,
+          eventPurple,
+          standardBlueItems,
         );
-        sys.onHistoryChanged = onHistoryChanged;
-        return sys;
       }
 
       const result: BannerDescriptor[] = [];
 
       // Ordinary banner
-      const ordSys = createSystem(GachaType.Ordinary, [], []);
+      const ordSys = createSystem(GachaType.Ordinary, ordinaryGoldItems, [], []);
       result.push({
         system: ordSys, bannerKey: 'ordinary',
-        bannerTitle: 'Ordinary', gachaType: GachaType.Ordinary,
         displayName: l10n.get('ui.banner.ordinary'),
       });
 
       // All Gold banner
-      const agSys = createSystem(GachaType.Ordinary, [], []);
-      agSys.loadPools(allGoldAvatars, allGoldLightCones, [], [],
-        purpleAvatars, purpleLightCones, [], blueItems);
+      const agSys = createSystem(GachaType.Ordinary, allGoldItems, [], []);
       result.push({
         system: agSys, bannerKey: 'all_gold',
-        bannerTitle: 'All Gold (Expanded Pool)', gachaType: GachaType.Ordinary,
         displayName: l10n.get('ui.banner.all_gold'),
       });
 
       // Event banners
-      const masterLookup = await buildMasterLookup(
-        `${POOL_DIR}/AllGoldPoolConfig.json`,
-        `${POOL_DIR}/OrdinaryPurplePoolConfig.json`,
-      );
+      const masterLookup = buildMasterLookup(allGold, ordinaryPurple);
       const eventConfigs = await loadEventPoolConfigs(
         `${POOL_DIR}/EventPoolConfigs.json`,
         masterLookup,
@@ -181,15 +174,15 @@ export const useGachaStore = defineStore('gacha', () => {
           ? GachaType.EventAvatar
           : GachaType.EventLightCone;
 
-        const eventGold   = config.Items.filter(i => i.Rarity === ItemRarity.Gold);
+        const eventGold   = goldItems;
         const eventPurple = config.Items.filter(i => i.Rarity === ItemRarity.Purple);
-        const celestial   = gachaType === GachaType.EventAvatar ? celestialGold : undefined;
+        const goldPool = gachaType === GachaType.EventAvatar
+          ? [...eventGold, ...celestialGold]
+          : [...eventGold, ...goldLightCones];
 
         result.push({
-          system: createSystem(gachaType, eventGold, eventPurple, celestial),
+          system: createSystem(gachaType, goldPool, eventGold, eventPurple),
           bannerKey: config.BannerKey,
-          bannerTitle: config.BannerTitle,
-          gachaType,
           displayName: l10n.get(`ui.banner.${config.BannerKey}`),
         });
       }
@@ -232,7 +225,7 @@ export const useGachaStore = defineStore('gacha', () => {
     } else {
       const results = sys.pull10();
       if (tenPullPanelEnabled.value) {
-        tenPullResults.value = [...results];  // snapshot for panel
+        tenPullResults.value = results;
       } else {
         tenPullResults.value = [];
       }
@@ -248,14 +241,14 @@ export const useGachaStore = defineStore('gacha', () => {
     const sys = currentSystem.value;
     if (!sys) return;
 
-    // Prepend newest items to history
     const history = sys.History;
-    for (let i = history.length - count; i < history.length; i++) {
-      historyRows.value.unshift(itemToHistoryRow(history[i], i + 1));
+    const newRows: HistoryRow[] = [];
+    for (let i = history.length - 1; i >= history.length - count; i--) {
+      newRows.push(itemToHistoryRow(history[i], i + 1));
     }
+    historyRows.value.unshift(...newRows);
 
     statusText.value = l10n.get('ui.status.ready');
-    statsTick.value++;
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -272,7 +265,6 @@ export const useGachaStore = defineStore('gacha', () => {
     selectedHistoryIndex.value = -1;
     historyRows.value = [];
     statusText.value = l10n.get('ui.status.banner_reset', bannerName);
-    statsTick.value++;
   }
 
   function closeTenPullPanel(): void {
@@ -326,12 +318,6 @@ export const useGachaStore = defineStore('gacha', () => {
   //  History helpers
   // ═══════════════════════════════════════════════════════════════
 
-  function onHistoryChanged(): void {
-    // Called by GachaSystem after any mutation.
-    // The store already handles history row updates in pull() and reset().
-    // This callback is a no-op for now but must be wired up.
-  }
-
   /**
    * Rebuild historyRows from currentSystem.History (newest first).
    * Called on banner switch.
@@ -341,16 +327,11 @@ export const useGachaStore = defineStore('gacha', () => {
     const sys = currentSystem.value;
     if (!sys) { historyRows.value = []; return; }
 
-    const snapshot = [...sys.History];
     const rows: HistoryRow[] = [];
-    for (let i = snapshot.length - 1; i >= 0; i--) {
-      rows.push(itemToHistoryRow(snapshot[i], i + 1));
+    for (let i = sys.History.length - 1; i >= 0; i--) {
+      rows.push(itemToHistoryRow(sys.History[i], i + 1));
     }
     historyRows.value = rows;
-  }
-
-  function clearHistory(): void {
-    historyRows.value = [];
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -382,28 +363,22 @@ export const useGachaStore = defineStore('gacha', () => {
     const eventGold: ItemData[] = [toItemData(config.goldItem)];
     const eventPurple: ItemData[] = config.purpleItems.map(toItemData);
 
-    const ordinarySys = banners.value[0]?.system;
-    if (!ordinarySys) {
+    if (!isLoaded.value) {
       console.error('[GachaStore] Cannot add custom banner: ordinary system not initialized.');
       return;
     }
 
-    const celestial = gachaType === GachaType.EventAvatar
-      ? [...ordinarySys.celestialGoldAvatarPoolExposed]
-      : [];
-
-    const sys = GachaSystem.create(gachaType);
-    sys.loadPools(
-      [...ordinarySys.goldAvatarPoolExposed],
-      [...ordinarySys.goldLightConePoolExposed],
-      celestial,
+    const goldPool = gachaType === GachaType.EventAvatar
+      ? [...eventGold, ...celestialGoldItems]
+      : [...eventGold, ...standardGoldLightCones];
+    const sys = new GachaSystem(
+      gachaType,
+      goldPool,
       eventGold,
-      [...ordinarySys.purpleAvatarPoolExposed],
-      [...ordinarySys.purpleLightConePoolExposed],
+      standardPurpleItems,
       eventPurple,
-      [...ordinarySys.blueItemPoolExposed],
+      standardBlueItems,
     );
-    sys.onHistoryChanged = onHistoryChanged;
 
     const bannerKey = `custom_${config.id}`;
     const displayName = config.customTitle
@@ -412,8 +387,6 @@ export const useGachaStore = defineStore('gacha', () => {
     banners.value.push({
       system: sys,
       bannerKey,
-      bannerTitle: displayName,
-      gachaType,
       displayName,
       isCustom: true,
       customPoolId: config.id,
@@ -465,12 +438,12 @@ export const useGachaStore = defineStore('gacha', () => {
   return {
     // State
     banners, selectedBannerIndex, isLoaded, loadError,
-    historyRows, currentResultIndex, selectedHistoryIndex, statusText, statsTick,
+    historyRows, currentResultIndex, selectedHistoryIndex, statusText,
     // Computed
-    selectedBanner, currentSystem, currentBannerKey,
+    selectedBanner, currentSystem,
     // Actions
     initialize, selectBanner, pull, resetCurrentBanner,
-    navigatePrev, navigateNext, navigateTo, reloadAllHistory, clearHistory,
+    navigatePrev, navigateNext, navigateTo, reloadAllHistory,
     addCustomBanner, removeCustomBanner,
     tenPullResults, tenPullPanelEnabled, closeTenPullPanel, setTenPullPanelEnabled,
   };

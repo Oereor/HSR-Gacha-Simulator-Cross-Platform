@@ -10,35 +10,24 @@ export const useCustomPoolStore = defineStore('customPool', () => {
 
   /**
    * Add a new custom pool.
-   * Throws if the pool limit has been reached — callers must check `canCreate` first.
+   * Throws if the pool limit has been reached.
    */
-  function createPool(config: CustomPoolConfigDto): CustomPoolConfigDto {
+  function createPool(config: CustomPoolConfigDto): void {
     if (pools.value.length >= MAX_CUSTOM_POOLS) {
       throw new Error(`Cannot create more than ${MAX_CUSTOM_POOLS} custom pools.`);
     }
     pools.value.push(config);
-    return config;
   }
 
-  /** Remove a custom pool by id. Returns true if found and removed. */
-  function deletePool(id: string): boolean {
+  /** Remove a custom pool by id. */
+  function deletePool(id: string): void {
     const idx = pools.value.findIndex(p => p.id === id);
-    if (idx === -1) return false;
+    if (idx === -1) return;
     pools.value.splice(idx, 1);
-    return true;
   }
 
   /** True if the user has reached the maximum number of custom pools. */
   const isAtLimit = computed(() => pools.value.length >= MAX_CUSTOM_POOLS);
-
-  /** True if the user can still create more custom pools. */
-  const canCreate = computed(() => pools.value.length < MAX_CUSTOM_POOLS);
-
-  /** True if there are no custom pools. */
-  const isEmpty = computed(() => pools.value.length === 0);
-
-  /** Total number of custom pools. */
-  const count = computed(() => pools.value.length);
 
   /** The maximum allowed custom pools. */
   const maxPools = MAX_CUSTOM_POOLS;
@@ -76,63 +65,45 @@ export const useCustomPoolStore = defineStore('customPool', () => {
    * Returns the parsed and validated pools array.
    * Throws with a user-readable message on failure.
    */
-  function validateImportFile(file: File): Promise<CustomPoolConfigDto[]> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const text = reader.result as string;
-          let parsed: unknown;
-          try {
-            parsed = JSON.parse(text);
-          } catch {
-            reject(new Error('Invalid JSON file.'));
-            return;
-          }
+  async function validateImportFile(file: File): Promise<CustomPoolConfigDto[]> {
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      throw new Error('Failed to read file.');
+    }
 
-          if (!Array.isArray(parsed)) {
-            reject(new Error('File does not contain an array of pools.'));
-            return;
-          }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error('Invalid JSON file.');
+    }
 
-          const valid: CustomPoolConfigDto[] = [];
-          for (const item of parsed) {
-            if (
-              typeof item === 'object' && item !== null &&
-              typeof (item as CustomPoolConfigDto).id === 'string' &&
-              ((item as CustomPoolConfigDto).poolType === 'Avatar' ||
-               (item as CustomPoolConfigDto).poolType === 'LightCone') &&
-              typeof (item as CustomPoolConfigDto).goldItem === 'object' &&
-              (item as CustomPoolConfigDto).goldItem !== null &&
-              Array.isArray((item as CustomPoolConfigDto).purpleItems) &&
-              (item as CustomPoolConfigDto).purpleItems.length === 3
-            ) {
-              valid.push(item as CustomPoolConfigDto);
-            } else {
-              console.warn('[CustomPoolStore] Skipping invalid pool entry:', item);
-            }
-          }
+    if (!Array.isArray(parsed)) {
+      throw new Error('File does not contain an array of pools.');
+    }
 
-          if (valid.length === 0) {
-            reject(new Error('No valid custom pools found in file.'));
-            return;
-          }
+    const valid: CustomPoolConfigDto[] = [];
+    for (const item of parsed) {
+      const pool = item as Partial<CustomPoolConfigDto> | null;
+      if (
+        typeof pool === 'object' && pool !== null &&
+        typeof pool.id === 'string' &&
+        (pool.poolType === 'Avatar' || pool.poolType === 'LightCone') &&
+        typeof pool.goldItem === 'object' && pool.goldItem !== null &&
+        Array.isArray(pool.purpleItems) && pool.purpleItems.length === 3
+      ) {
+        valid.push(pool as CustomPoolConfigDto);
+      } else {
+        console.warn('[CustomPoolStore] Skipping invalid pool entry:', item);
+      }
+    }
 
-          resolve(valid);
-        } catch (err) {
-          // Re-throw if it's already a user-facing error
-          if (err instanceof Error) {
-            reject(err);
-          } else {
-            reject(new Error('Failed to read file.'));
-          }
-        }
-      };
-      reader.onerror = () => {
-        reject(new Error('Failed to read file.'));
-      };
-      reader.readAsText(file);
-    });
+    if (valid.length === 0) {
+      throw new Error('No valid custom pools found in file.');
+    }
+    return valid;
   }
 
   /**
@@ -154,10 +125,7 @@ export const useCustomPoolStore = defineStore('customPool', () => {
     exportToFile,
     validateImportFile,
     replaceAll,
-    isEmpty,
-    count,
     isAtLimit,
-    canCreate,
     maxPools,
   };
 });
