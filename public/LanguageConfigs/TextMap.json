@@ -333,6 +333,22 @@
       "en": "Himeko Nova",
       "zh": "姬子·启行"
     },
+    "avatar.Rin Tohsaka": {
+      "en": "Rin Tohsaka",
+      "zh": "远坂凛"
+    },
+    "avatar.Gilgamesh": {
+      "en": "Gilgamesh",
+      "zh": "吉尔伽美什"
+    },
+    "lightcone.Flickering Stars": {
+      "en": "Flickering Stars",
+      "zh": "星火悄然闪耀"
+    },
+    "lightcone.I Am As You Behold": {
+      "en": "I Am As You Behold",
+      "zh": "所见即我"
+    },
     "lightcone.A Star That Lights the Night": {
       "en": "A Star That Lights the Night",
       "zh": "当一颗星照亮夜空"
@@ -1019,6 +1035,22 @@
     "ui.banner.himekoNova_lc": {
       "en": "Himeko Nova (LC)",
       "zh": "姬子·启行（光锥）"
+    },
+    "ui.banner.rinTohsaka_avatar": {
+      "en": "Rin Tohsaka (Avatar)",
+      "zh": "远坂凛（角色）"
+    },
+    "ui.banner.rinTohsaka_lc": {
+      "en": "Rin Tohsaka (LC)",
+      "zh": "远坂凛（光锥）"
+    },
+    "ui.banner.gilgamesh_avatar": {
+      "en": "Gilgamesh (Avatar)",
+      "zh": "吉尔伽美什（角色）"
+    },
+    "ui.banner.gilgamesh_lc": {
+      "en": "Gilgamesh (LC)",
+      "zh": "吉尔伽美什（光锥）"
     },
     "ui.banner.all_gold": {
       "en": "All Gold (Expanded Pool)",

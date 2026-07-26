@@ -268,6 +268,16 @@ export const useGachaStore = defineStore('gacha', () => {
   }
 
   function closeTenPullPanel(): void {
+    const system = currentSystem.value;
+    if (system) {
+      for (let index = tenPullResults.value.length - 1; index >= 0; index--) {
+        if (tenPullResults.value[index].Rarity === ItemRarity.Gold) {
+          currentResultIndex.value =
+            system.History.length - tenPullResults.value.length + index;
+          break;
+        }
+      }
+    }
     tenPullResults.value = [];
   }
 

@@ -2,7 +2,7 @@
     {
         "banner-key":   "cyrene_avatar",
         "banner-title": "Cyrene (Avatar)",
-        "enabled": false,
+        "enabled": true,
         "items": [
             {
                 "type": "Avatar",
@@ -29,7 +29,7 @@
     {
         "banner-key":   "cyrene_lc",
         "banner-title": "Cyrene (LC)",
-        "enabled": false,
+        "enabled": true,
         "items": [
             {
                 "type": "LightCone",
@@ -320,7 +320,7 @@
     {
         "banner-key":   "hyacine_avatar",
         "banner-title": "Hyacine (Avatar)",
-        "enabled": false,
+        "enabled": true,
         "items": [
             {
                 "type": "Avatar",
@@ -347,7 +347,7 @@
     {
         "banner-key":   "hyacine_lc",
         "banner-title": "Hyacine (LC)",
-        "enabled": false,
+        "enabled": true,
         "items": [
             {
                 "type": "LightCone",
@@ -374,7 +374,7 @@
     {
         "banner-key":   "silverWolfLv999_avatar",
         "banner-title": "Silver Wolf LV.999 (Avatar)",
-        "enabled": true,
+        "enabled": false,
         "items": [
             {
                 "type": "Avatar",
@@ -401,7 +401,7 @@
     {
         "banner-key":   "silverWolfLv999_lc",
         "banner-title": "Silver Wolf LV.999 (LC)",
-        "enabled": true,
+        "enabled": false,
         "items": [
             {
                 "type": "LightCone",
@@ -476,6 +476,54 @@
                 "type": "LightCone",
                 "rarity": "Purple",
                 "name": "The Birth of the Self"
+            }
+        ]
+    },
+    {
+        "banner-key":   "rinTohsaka_avatar",
+        "banner-title": "Rin Tohsaka (Avatar)",
+        "enabled": true,
+        "items": [
+            {
+                "type": "Avatar",
+                "rarity": "Gold",
+                "name": "Rin Tohsaka"
+            }
+        ]
+    },
+    {
+        "banner-key":   "rinTohsaka_lc",
+        "banner-title": "Rin Tohsaka (LC)",
+        "enabled": true,
+        "items": [
+            {
+                "type": "LightCone",
+                "rarity": "Gold",
+                "name": "Flickering Stars"
+            }
+        ]
+    },
+    {
+        "banner-key":   "gilgamesh_avatar",
+        "banner-title": "Gilgamesh (Avatar)",
+        "enabled": true,
+        "items": [
+            {
+                "type": "Avatar",
+                "rarity": "Gold",
+                "name": "Gilgamesh"
+            }
+        ]
+    },
+    {
+        "banner-key":   "gilgamesh_lc",
+        "banner-title": "Gilgamesh (LC)",
+        "enabled": true,
+        "items": [
+            {
+                "type": "LightCone",
+                "rarity": "Gold",
+                "name": "I Am As You Behold"
             }
         ]
     }
