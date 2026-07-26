@@ -3,7 +3,7 @@ import { useLocalizationService } from '@/services/useLocalizationService';
 
 const l10n = useLocalizationService();
 
-const props = defineProps<{
+defineProps<{
   modelValue: 'Avatar' | 'LightCone';
 }>();
 

@@ -36,6 +36,12 @@ npm run build
 # Output in dist/ — deployable to any static hosting
 ```
 
+### Tests
+
+```bash
+npm test
+```
+
 ## Project Structure
 
 ```

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from 'vue';
 import { useLocalizationService } from '@/services/useLocalizationService';
 
 const l10n = useLocalizationService();

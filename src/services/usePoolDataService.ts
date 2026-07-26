@@ -1,5 +1,11 @@
-import type { ItemData, ItemDataDto, EventPoolConfigEntry, EventPoolEntryDto, MasterLookup } from '@/types';
-import { ItemType, ItemRarity, PathType, ElementType, masterLookupKey } from '@/types';
+import type { ItemData, ItemDataDto, EventPoolConfigEntry, EventPoolEntryDto } from '@/types';
+import { ItemType, ItemRarity, PathType, ElementType } from '@/types';
+
+type MasterLookup = Map<string, Map<string, ItemData>>;
+
+function masterLookupKey(type: ItemType, rarity: ItemRarity): string {
+  return `${type}|${rarity}`;
+}
 
 /**
  * Convert the canonical ItemData back to a serializable DTO.
@@ -62,7 +68,6 @@ function parseEnum<T extends Record<string, number | string>>(
 export async function loadFromFile(filePath: string): Promise<ItemData[]> {
   const resp = await fetch(filePath);
   const dtos: ItemDataDto[] = await resp.json();
-  if (!dtos) return [];
   return dtos.map(dto => toItemData(dto));
 }
 
@@ -72,22 +77,22 @@ export async function loadFromFile(filePath: string): Promise<ItemData[]> {
  *
  * Mirrors PoolDataService.BuildMasterLookup().
  */
-export async function buildMasterLookup(
-  allGoldPath: string,
-  ordinaryPurplePath: string,
-): Promise<MasterLookup> {
-  const allGold   = await loadFromFile(allGoldPath);
-  const allPurple = await loadFromFile(ordinaryPurplePath);
-  const merged    = [...allGold, ...allPurple];
-
+export function buildMasterLookup(
+  allGold: readonly ItemData[],
+  allPurple: readonly ItemData[],
+): MasterLookup {
   const lookup: MasterLookup = new Map();
 
-  for (const item of merged) {
-    const key = masterLookupKey(item.Type, item.Rarity);
-    if (!lookup.has(key)) {
-      lookup.set(key, new Map());
+  for (const pool of [allGold, allPurple]) {
+    for (const item of pool) {
+      const key = masterLookupKey(item.Type, item.Rarity);
+      let itemsByName = lookup.get(key);
+      if (!itemsByName) {
+        itemsByName = new Map();
+        lookup.set(key, itemsByName);
+      }
+      itemsByName.set(item.Name, item);
     }
-    lookup.get(key)!.set(item.Name, item);
   }
 
   return lookup;
@@ -105,7 +110,6 @@ export async function loadEventPoolConfigs(
 ): Promise<EventPoolConfigEntry[]> {
   const resp = await fetch(filePath);
   const dtos: EventPoolEntryDto[] = await resp.json();
-  if (!dtos) return [];
 
   const entries: EventPoolConfigEntry[] = [];
 
@@ -138,7 +142,6 @@ export async function loadEventPoolConfigs(
 
     entries.push({
       BannerKey:   dto['banner-key'],
-      BannerTitle: dto['banner-title'],
       Items:       items,
     });
   }

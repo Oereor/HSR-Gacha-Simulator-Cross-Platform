@@ -122,14 +122,10 @@ function get(key: string, ...args: (string | number)[]): string {
   // Format string with args. Supports both simple {0} placeholders and
   // .NET-style format specifiers like {2:F1} (the specifier is ignored).
   if (args.length > 0) {
-    try {
-      return result.replace(/\{(\d+)[^}]*\}/g, (_, index) => {
-        const i = parseInt(index, 10);
-        return i < args.length ? String(args[i]) : `{${index}}`;
-      });
-    } catch {
-      return result;
-    }
+    return result.replace(/\{(\d+)[^}]*\}/g, (_, index) => {
+      const i = parseInt(index, 10);
+      return i < args.length ? String(args[i]) : `{${index}}`;
+    });
   }
 
   return result;
@@ -164,7 +160,6 @@ export function useLocalizationService() {
   return {
     currentLanguage,
     availableLanguages,
-    defaultLanguage,
     loadAsync,
     get,
     getItemName,

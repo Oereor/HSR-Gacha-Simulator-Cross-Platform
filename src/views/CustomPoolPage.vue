@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
 import type { CustomPoolConfigDto } from '@/types';
 import { useGachaStore } from '@/stores/useGachaStore';
 import { useCustomPoolStore } from '@/stores/useCustomPoolStore';
 import { useLocalizationService } from '@/services/useLocalizationService';
-import { useAppInit } from '@/composables/useAppInit';
 import CustomPoolList from '@/components/CustomPoolList.vue';
 import CustomPoolForm from '@/components/CustomPoolForm.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
@@ -13,10 +11,6 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue';
 const l10n = useLocalizationService();
 const gacha = useGachaStore();
 const customStore = useCustomPoolStore();
-const router = useRouter();
-
-useAppInit();
-
 // ── Delete confirmation ────────────────────────────────────────
 const showDeleteConfirm = ref(false);
 const deleteTargetId = ref<string | null>(null);
@@ -168,7 +162,7 @@ function onImportCancel() {
     <div class="flex items-center gap-2">
       <button
         @click="onSave"
-        :disabled="customStore.isEmpty"
+        :disabled="customStore.pools.length === 0"
         class="px-4 py-1.5 text-sm font-semibold rounded bg-btn-primary hover:bg-btn-hover active:bg-btn-active border border-card-border text-text-primary cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
       >
         {{ l10n.get('ui.custom.save') }}

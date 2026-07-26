@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 
 const props = defineProps<{
   options: { value: string; label: string }[];
@@ -15,7 +15,6 @@ const emit = defineEmits<{
 const searchText = ref('');
 const open = ref(false);
 const containerRef = ref<HTMLElement | null>(null);
-const inputRef = ref<HTMLInputElement | null>(null);
 
 const filteredOptions = computed(() => {
   const q = searchText.value.toLowerCase().trim();
@@ -80,7 +79,6 @@ watch(open, (val) => {
     <div class="flex items-center bg-card-bg border border-card-border rounded px-3 py-2"
          :class="{ 'opacity-50 cursor-not-allowed': disabled }">
       <input
-        ref="inputRef"
         v-model="searchText"
         :placeholder="modelValue ? selectedLabel : placeholder"
         :disabled="disabled"

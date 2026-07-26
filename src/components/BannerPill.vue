@@ -1,9 +1,7 @@
 <script setup lang="ts">
 defineProps<{
   banner: {
-    bannerKey: string;
     displayName: string;
-    bannerTitle: string;
   };
   isSelected: boolean;
   isCustom?: boolean;

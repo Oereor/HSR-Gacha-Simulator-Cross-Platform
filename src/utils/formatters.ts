@@ -1,15 +1,5 @@
 import { PathType, ElementType, ItemType } from '@/types';
 
-/** Mirrors HistoryItemDisplay.RarityToStars(). */
-export function rarityToStars(rarity: import('@/types').ItemRarity): string {
-  switch (rarity) {
-    case 3: return '★★★★★';  // Gold
-    case 2: return '★★★★';   // Purple
-    case 1: return '★★★';    // Blue
-    default: return '?';
-  }
-}
-
 /**
  * Format a PathType into its localized display name.
  * @param path — the path enum value

@@ -2,7 +2,7 @@
 import { useGachaStore } from '@/stores/useGachaStore';
 import { useLocalizationService } from '@/services/useLocalizationService';
 import { getRarityForegroundColor, getElementColor } from '@/composables/useRarityColors';
-import { ElementType, ItemType } from '@/types';
+import { ElementType } from '@/types';
 
 const gacha = useGachaStore();
 const l10n = useLocalizationService();

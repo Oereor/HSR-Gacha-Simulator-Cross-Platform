@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useGachaStore } from '@/stores/useGachaStore';
 import { useLocalizationService } from '@/services/useLocalizationService';
 import TenPullCard from './TenPullCard.vue';
 
 const gacha = useGachaStore();
 const l10n = useLocalizationService();
-
-const visible = computed(() => gacha.tenPullResults.length > 0);
 
 function close() {
   gacha.closeTenPullPanel();
@@ -16,7 +13,7 @@ function close() {
 
 <template>
   <div
-    v-if="visible"
+    v-if="gacha.tenPullResults.length > 0"
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
     @click.self="close"
   >

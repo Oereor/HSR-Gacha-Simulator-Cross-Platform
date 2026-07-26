@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
-import { ItemType, ItemRarity, type ItemData, type ItemDataDto, type CustomPoolConfigDto } from '@/types';
+import { ItemType, ItemRarity, type ItemData, type CustomPoolConfigDto } from '@/types';
 import { useLocalizationService } from '@/services/useLocalizationService';
 import { useCustomPoolStore } from '@/stores/useCustomPoolStore';
-import { loadFromFile, toItemData, itemDataToDto } from '@/services/usePoolDataService';
+import { loadFromFile, itemDataToDto } from '@/services/usePoolDataService';
 import PoolTypeSelector from '@/components/PoolTypeSelector.vue';
 import SearchableSelect from '@/components/SearchableSelect.vue';
 import PurpleItemsTransfer from '@/components/PurpleItemsTransfer.vue';
@@ -59,15 +59,6 @@ const availablePurpleItems = computed(() =>
   })
 );
 
-/** Watch gold item — resolve Name → ItemData. */
-watch(goldOptions, () => {
-  // Clear selection if current gold item is no longer in options
-  if (goldItem.value) {
-    const stillValid = goldOptions.value.some(o => o.value === goldItem.value!.Name);
-    if (!stillValid) goldItem.value = null;
-  }
-});
-
 watch(poolType, () => {
   goldItem.value = null;
   purpleItems.value = [];
@@ -99,7 +90,7 @@ const isValid = computed(() =>
 
 // ── Submit ────────────────────────────────────────────────────────
 function onSubmit() {
-  if (!isValid.value || !customStore.canCreate) return;
+  if (!isValid.value || customStore.isAtLimit) return;
 
   const purpleDtos = purpleItems.value.map(itemDataToDto);
   const config: CustomPoolConfigDto = {

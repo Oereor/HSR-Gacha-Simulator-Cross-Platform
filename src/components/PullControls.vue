@@ -11,8 +11,6 @@ const l10n = useLocalizationService();
 
 const showResetConfirm = ref(false);
 
-const bannerName = computed(() => gacha.selectedBanner?.displayName ?? '');
-
 const panelEnabled = computed({
   get: () => gacha.tenPullPanelEnabled,
   set: (val: boolean) => gacha.setTenPullPanelEnabled(val),
@@ -108,7 +106,7 @@ function onResetCancel() {
     <ConfirmDialog
       :visible="showResetConfirm"
       :title="l10n.get('dialog.reset_banner.title')"
-      :message="l10n.get('dialog.reset_banner.message', bannerName)"
+      :message="l10n.get('dialog.reset_banner.message', gacha.selectedBanner?.displayName ?? '')"
       @confirm="onResetConfirm"
       @cancel="onResetCancel"
     />
