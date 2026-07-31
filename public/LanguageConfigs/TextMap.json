@@ -929,6 +929,14 @@
       "en": "Visual Statistics",
       "zh": "可视化出金统计"
     },
+    "ui.pity_mode.individual": {
+      "en": "Individual Pity",
+      "zh": "独立保底"
+    },
+    "ui.pity_mode.shared": {
+      "en": "Shared Pity",
+      "zh": "共享保底"
+    },
     "ui.gold_stats.current_pity": {
       "en": "Pulls invested",
       "zh": "已垫抽数"
@@ -940,10 +948,6 @@
     "ui.gold_stats.pull_count": {
       "en": "{0} pulls",
       "zh": "{0} 抽"
-    },
-    "ui.gold_stats.empty": {
-      "en": "Pull a 5★ item to see stats.",
-      "zh": "获得五星物品后将显示统计。"
     },
     "ui.group.latest_result": {
       "en": "Latest Pull Result",
@@ -1067,6 +1071,10 @@
     "ui.button.reset_banner": {
       "en": "Reset Banner",
       "zh": "重置卡池"
+    },
+    "ui.button.reset_shared_pity": {
+      "en": "Reset Shared Pity",
+      "zh": "重置共享保底"
     },
     "ui.button.cancel": {
       "en": "Cancel",
@@ -1224,6 +1232,10 @@
       "en": "{0} banner reset",
       "zh": "{0}卡池已重置"
     },
+    "ui.status.shared_pity_reset": {
+      "en": "Shared pity reset",
+      "zh": "共享保底已重置"
+    },
     "ui.lang.selector": {
       "en": "Language",
       "zh": "语言"
@@ -1235,6 +1247,14 @@
     "dialog.reset_banner.message": {
       "en": "Reset the {0} banner? All pull history and pity for this banner will be lost.",
       "zh": "确定重置{0}卡池？该卡池的所有跃迁记录和保底数据将被清除。"
+    },
+    "dialog.reset_shared_pity.title": {
+      "en": "Reset Shared Pity",
+      "zh": "重置共享保底"
+    },
+    "dialog.reset_shared_pity.message": {
+      "en": "Reset all shared pity? All Avatar and Light Cone pull history and pity in Shared Pity mode will be lost.",
+      "zh": "确定重置所有共享保底？共享保底模式下角色池和光锥池的所有跃迁记录与保底数据将被清除。"
     },
     "dialog.error.title": {
       "en": "Error",

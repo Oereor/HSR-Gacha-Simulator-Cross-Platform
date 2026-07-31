@@ -43,6 +43,9 @@ export enum GachaType {
   EventLightCone = 2,
 }
 
+/** Determines whether event-banner pull state is isolated or shared by type. */
+export type PityMode = 'individual' | 'shared';
+
 // ── Data classes ───────────────────────────────────────────────────
 
 /**

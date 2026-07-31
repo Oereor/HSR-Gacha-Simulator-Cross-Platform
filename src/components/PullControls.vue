@@ -10,6 +10,7 @@ const pityStats = usePityStatsStore();
 const l10n = useLocalizationService();
 
 const showResetConfirm = ref(false);
+const isSharedPity = computed(() => gacha.effectivePityMode === 'shared');
 
 const panelEnabled = computed({
   get: () => gacha.tenPullPanelEnabled,
@@ -22,7 +23,7 @@ function onResetClick() {
 
 function onResetConfirm() {
   showResetConfirm.value = false;
-  gacha.resetCurrentBanner();
+  gacha.resetActivePity();
 }
 
 function onResetCancel() {
@@ -57,7 +58,13 @@ function onResetCancel() {
       @click="onResetClick"
       class="px-[14px] py-2 bg-btn-reset hover:bg-btn-reset-hover active:bg-btn-reset-active border border-btn-reset rounded text-text-primary text-sm font-semibold cursor-pointer transition-colors min-w-[120px] mb-4"
     >
-      {{ l10n.get('ui.button.reset_banner') }}
+      {{
+        l10n.get(
+          isSharedPity
+            ? 'ui.button.reset_shared_pity'
+            : 'ui.button.reset_banner'
+        )
+      }}
     </button>
 
     <!-- 10-pull panel toggle -->
@@ -105,8 +112,22 @@ function onResetCancel() {
     <!-- Reset confirmation dialog -->
     <ConfirmDialog
       :visible="showResetConfirm"
-      :title="l10n.get('dialog.reset_banner.title')"
-      :message="l10n.get('dialog.reset_banner.message', gacha.selectedBanner?.displayName ?? '')"
+      :title="l10n.get(
+        isSharedPity
+          ? 'dialog.reset_shared_pity.title'
+          : 'dialog.reset_banner.title'
+      )"
+      :message="isSharedPity
+        ? l10n.get('dialog.reset_shared_pity.message')
+        : l10n.get(
+            'dialog.reset_banner.message',
+            gacha.selectedBanner?.displayName ?? ''
+          )"
+      :confirmLabel="l10n.get(
+        isSharedPity
+          ? 'ui.button.reset_shared_pity'
+          : 'ui.button.reset_banner'
+      )"
       @confirm="onResetConfirm"
       @cancel="onResetCancel"
     />

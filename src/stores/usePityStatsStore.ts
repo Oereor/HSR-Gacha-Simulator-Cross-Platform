@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { useGachaStore } from './useGachaStore';
 import { useLocalizationService } from '@/services/useLocalizationService';
 import { ItemRarity } from '@/types';
@@ -128,56 +128,37 @@ export const usePityStatsStore = defineStore('pityStats', () => {
   });
 
   // ── Average pull statistics ─────────────────────────────────────
-  // Updated only when a gold (or rate-up gold) item is pulled,
-  // not on every pull. Formula delegates to GachaSystem getters
-  // which use lastGoldPullIndex / itemCount.
+  // Keep these derived from the active session so changing banner type or
+  // pity mode cannot leave text from the previously selected session.
 
-  const avgGoldPullText = ref('');
-  const showAvgGold = ref(false);
-
-  watch(
-    () => summary.value.gold,
-    (gc) => {
-      if (!sys.value || gc === 0) {
-        avgGoldPullText.value = '';
-        showAvgGold.value = false;
-        return;
-      }
-      const avg = summary.value.lastGoldPullIndex / gc;
-      avgGoldPullText.value = l10n.get('ui.stats.avg_gold', avg.toFixed(1));
-      showAvgGold.value = true;
-    },
+  const showAvgGold = computed(() =>
+    sys.value !== null && summary.value.gold > 0
   );
 
-  const avgRateUpPullText = ref('');
-  const showAvgRateUp = ref(false);
+  const avgGoldPullText = computed(() => {
+    const gold = summary.value.gold;
+    if (!sys.value || gold === 0) return '';
+    const avg = summary.value.lastGoldPullIndex / gold;
+    return l10n.get('ui.stats.avg_gold', avg.toFixed(1));
+  });
 
-  // Watch goldCount so the rate-up average also updates when an
-  // off-rate gold is pulled (lastGoldPullIndex moves forward while
-  // rateUpGoldCount stays the same, so the quotient still changes).
-  watch(
-    () => summary.value.gold,
-    (_gc) => {
-      const s = sys.value;
-      const rateUpGold = summary.value.rateUpGold;
-      if (!s || !s.hasEventItems || rateUpGold === 0) {
-        avgRateUpPullText.value = '';
-        showAvgRateUp.value = false;
-        return;
-      }
-      const avg = summary.value.lastGoldPullIndex / rateUpGold;
-      avgRateUpPullText.value = l10n.get('ui.stats.avg_rateup', avg.toFixed(1));
-      showAvgRateUp.value = true;
-    },
+  const showAvgRateUp = computed(() =>
+    sys.value !== null &&
+    sys.value.hasEventItems &&
+    summary.value.rateUpGold > 0
   );
+
+  const avgRateUpPullText = computed(() => {
+    const s = sys.value;
+    const rateUpGold = summary.value.rateUpGold;
+    if (!s || !s.hasEventItems || rateUpGold === 0) return '';
+    const avg = summary.value.lastGoldPullIndex / rateUpGold;
+    return l10n.get('ui.stats.avg_rateup', avg.toFixed(1));
+  });
 
   // ── Gold item per-pull statistics ─────────────────────────────
   const goldItemRecords = computed(() =>
     sys.value?.goldItemRecordList ?? []
-  );
-
-  const hasGoldItemRecords = computed(() =>
-    goldItemRecords.value.length > 0
   );
 
   return {
@@ -189,6 +170,6 @@ export const usePityStatsStore = defineStore('pityStats', () => {
     total,
     showAvgGold, avgGoldPullText,
     showAvgRateUp, avgRateUpPullText,
-    goldItemRecords, hasGoldItemRecords,
+    goldItemRecords,
   };
 });

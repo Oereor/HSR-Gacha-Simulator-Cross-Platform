@@ -43,13 +43,8 @@ const currentPity = computed(() => Number(pityStats.goldPity));
       {{ l10n.get('ui.group.gold_stats') }}
     </div>
 
-    <!-- Empty state: no gold items pulled yet -->
-    <div v-if="!pityStats.hasGoldItemRecords" class="text-text-muted text-sm">
-      {{ l10n.get('ui.gold_stats.empty') }}
-    </div>
-
     <!-- Records list -->
-    <div v-else class="space-y-2 max-h-60 overflow-y-auto px-2">
+    <div class="space-y-2 max-h-60 overflow-y-auto px-2">
       <!-- Current pity row (dynamic, updates each pull) -->
       <div class="flex items-center gap-2 text-sm">
         <!-- "Current pity" label (right-aligned, fixed width) -->
