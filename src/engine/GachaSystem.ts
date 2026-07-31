@@ -23,18 +23,35 @@ function pickRandom<T>(pool: readonly T[]): T {
 }
 
 /**
- * Core gacha engine. Each instance owns one banner's independent pity,
- * guarantees, history, and precombined item pools.
+ * Mutable pull-session state. Multiple banner systems can reference the same
+ * instance to share pity, guarantees, history, and statistics while retaining
+ * their own banner-specific item pools.
+ */
+export class GachaSessionState {
+  readonly History: ItemData[] = [];
+  readonly goldItemRecords: GoldItemRecord[] = [];
+
+  nonGoldGachaCount = 0;
+  nonPurpleGachaCount = 0;
+  missedGoldEventItem = false;
+  missedPurpleEventItem = false;
+
+  reset(): void {
+    this.History.length = 0;
+    this.goldItemRecords.length = 0;
+    this.nonGoldGachaCount = 0;
+    this.nonPurpleGachaCount = 0;
+    this.missedGoldEventItem = false;
+    this.missedPurpleEventItem = false;
+  }
+}
+
+/**
+ * Core gacha engine. Each instance owns one banner's item pools and operates
+ * on an injected pull-session state. Without an injected state, the banner
+ * receives its own independent session.
  */
 export class GachaSystem {
-  readonly History: ItemData[] = [];
-  private readonly goldItemRecords: GoldItemRecord[] = [];
-
-  private nonGoldGachaCountValue = 0;
-  private nonPurpleGachaCountValue = 0;
-  private missedGoldEventItem = false;
-  private missedPurpleEventItem = false;
-
   constructor(
     readonly Type: GachaType,
     private readonly goldItemPool: readonly ItemData[],
@@ -42,10 +59,15 @@ export class GachaSystem {
     private readonly purpleItemPool: readonly ItemData[],
     private readonly eventPurpleItemPool: readonly ItemData[],
     private readonly blueItemPool: readonly ItemData[],
+    readonly sessionState = new GachaSessionState(),
   ) {}
 
+  get History(): ItemData[] {
+    return this.sessionState.History;
+  }
+
   get goldItemRecordList(): readonly GoldItemRecord[] {
-    return this.goldItemRecords;
+    return this.sessionState.goldItemRecords;
   }
 
   pull(): ItemData {
@@ -61,28 +83,23 @@ export class GachaSystem {
   }
 
   reset(): void {
-    this.History.length = 0;
-    this.goldItemRecords.length = 0;
-    this.nonGoldGachaCountValue = 0;
-    this.nonPurpleGachaCountValue = 0;
-    this.missedGoldEventItem = false;
-    this.missedPurpleEventItem = false;
+    this.sessionState.reset();
   }
 
   get nonGoldGachaCount(): number {
-    return this.nonGoldGachaCountValue;
+    return this.sessionState.nonGoldGachaCount;
   }
 
   get nonPurpleGachaCount(): number {
-    return this.nonPurpleGachaCountValue;
+    return this.sessionState.nonPurpleGachaCount;
   }
 
   get isGuaranteed(): boolean {
-    return this.missedGoldEventItem;
+    return this.sessionState.missedGoldEventItem;
   }
 
   get isPurpleGuaranteed(): boolean {
-    return this.missedPurpleEventItem;
+    return this.sessionState.missedPurpleEventItem;
   }
 
   get hasEventItems(): boolean {
@@ -90,36 +107,37 @@ export class GachaSystem {
   }
 
   private doGacha(): ItemData {
+    const state = this.sessionState;
     const isEventBanner = this.Type !== GachaType.Ordinary;
     const isGold = this.Type === GachaType.EventLightCone
       ? this.isGoldLightCone()
       : this.isGoldAvatar();
 
     if (isGold) {
-      const pullsSinceLastGold = this.nonGoldGachaCountValue + 1;
-      this.nonGoldGachaCountValue = 0;
-      this.nonPurpleGachaCountValue = 0;
+      const pullsSinceLastGold = state.nonGoldGachaCount + 1;
+      state.nonGoldGachaCount = 0;
+      state.nonPurpleGachaCount = 0;
 
-      const result = this.getGoldItem(this.missedGoldEventItem);
+      const result = this.getGoldItem(state.missedGoldEventItem);
       const isMissed = isEventBanner && !this.eventGoldItemPool.includes(result);
-      this.missedGoldEventItem = isMissed;
-      this.goldItemRecords.push({ item: result, pullsSinceLastGold, isMissed });
+      state.missedGoldEventItem = isMissed;
+      state.goldItemRecords.push({ item: result, pullsSinceLastGold, isMissed });
       return result;
     }
 
     if (this.isPurpleItem()) {
-      this.nonGoldGachaCountValue++;
-      this.nonPurpleGachaCountValue = 0;
+      state.nonGoldGachaCount++;
+      state.nonPurpleGachaCount = 0;
 
-      const result = this.getPurpleItem(this.missedPurpleEventItem);
-      this.missedPurpleEventItem =
+      const result = this.getPurpleItem(state.missedPurpleEventItem);
+      state.missedPurpleEventItem =
         this.eventPurpleItemPool.length > 0 &&
         !this.eventPurpleItemPool.includes(result);
       return result;
     }
 
-    this.nonGoldGachaCountValue++;
-    this.nonPurpleGachaCountValue++;
+    state.nonGoldGachaCount++;
+    state.nonPurpleGachaCount++;
     return pickRandom(this.blueItemPool);
   }
 
@@ -147,27 +165,30 @@ export class GachaSystem {
   }
 
   private getGoldAvatarProbability(): number {
-    if (this.nonGoldGachaCountValue > GOLD_AVATAR_RATE_UP_THRESHOLD) {
+    const count = this.sessionState.nonGoldGachaCount;
+    if (count > GOLD_AVATAR_RATE_UP_THRESHOLD) {
       return GOLD_AVATAR_BASE_PROBABILITY +
-        (this.nonGoldGachaCountValue + 1 - GOLD_AVATAR_RATE_UP_THRESHOLD) *
+        (count + 1 - GOLD_AVATAR_RATE_UP_THRESHOLD) *
           GOLD_AVATAR_RATE_UP_STEP;
     }
     return GOLD_AVATAR_BASE_PROBABILITY;
   }
 
   private getGoldLightConeProbability(): number {
-    if (this.nonGoldGachaCountValue > GOLD_LIGHT_CONE_RATE_UP_THRESHOLD) {
+    const count = this.sessionState.nonGoldGachaCount;
+    if (count > GOLD_LIGHT_CONE_RATE_UP_THRESHOLD) {
       return GOLD_LIGHT_CONE_BASE_PROBABILITY +
-        (this.nonGoldGachaCountValue + 1 - GOLD_LIGHT_CONE_RATE_UP_THRESHOLD) *
+        (count + 1 - GOLD_LIGHT_CONE_RATE_UP_THRESHOLD) *
           GOLD_LIGHT_CONE_RATE_UP_STEP;
     }
     return GOLD_LIGHT_CONE_BASE_PROBABILITY;
   }
 
   private getPurpleItemProbability(): number {
-    if (this.nonPurpleGachaCountValue > PURPLE_ITEM_RATE_UP_THRESHOLD) {
+    const count = this.sessionState.nonPurpleGachaCount;
+    if (count > PURPLE_ITEM_RATE_UP_THRESHOLD) {
       return PURPLE_ITEM_BASE_PROBABILITY +
-        (this.nonPurpleGachaCountValue + 1 - PURPLE_ITEM_RATE_UP_THRESHOLD) *
+        (count + 1 - PURPLE_ITEM_RATE_UP_THRESHOLD) *
           PURPLE_ITEM_RATE_UP_STEP;
     }
     return PURPLE_ITEM_BASE_PROBABILITY;

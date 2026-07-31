@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GachaSystem } from './GachaSystem';
+import { GachaSessionState, GachaSystem } from './GachaSystem';
 import {
   ElementType,
   GachaType,
@@ -49,6 +49,22 @@ function createSystem(type: GachaType): GachaSystem {
     [purpleAvatar, purpleLightCone],
     type === GachaType.Ordinary ? [] : [eventPurple],
     [blueOne, blueTwo],
+  );
+}
+
+function createSharedEventSystem(
+  state: GachaSessionState,
+  featuredGold: ItemData,
+  featuredPurple: ItemData,
+): GachaSystem {
+  return new GachaSystem(
+    GachaType.EventAvatar,
+    [featuredGold, celestialGold],
+    [featuredGold],
+    [purpleAvatar, purpleLightCone],
+    [featuredPurple],
+    [blueOne, blueTwo],
+    state,
   );
 }
 
@@ -199,5 +215,113 @@ describe('GachaSystem pity and history behavior', () => {
     const secondRandom = mockRandom([0, 0, 0]);
     expect(system.pull()).toBe(eventGold);
     expect(secondRandom).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('GachaSystem shared session behavior', () => {
+  it('keeps Light Cone records separate from a shared Seele-to-Castorice Avatar sequence', () => {
+    const avatarState = new GachaSessionState();
+    const lightConeState = new GachaSessionState();
+    const makeFarewells = item(
+      'Make Farewells More Beautiful',
+      ItemRarity.Gold,
+      ItemType.LightCone,
+    );
+    const standardLightCone = item(
+      'Standard Light Cone',
+      ItemRarity.Gold,
+      ItemType.LightCone,
+    );
+    const seele = item('Seele', ItemRarity.Gold);
+    const castorice = item('Castorice', ItemRarity.Gold);
+    const lightConeSystem = new GachaSystem(
+      GachaType.EventLightCone,
+      [makeFarewells, standardLightCone],
+      [makeFarewells],
+      [purpleAvatar, purpleLightCone],
+      [eventPurple],
+      [blueOne, blueTwo],
+      lightConeState,
+    );
+    const castoriceSystem = new GachaSystem(
+      GachaType.EventAvatar,
+      [castorice, seele],
+      [castorice],
+      [purpleAvatar, purpleLightCone],
+      [eventPurple],
+      [blueOne, blueTwo],
+      avatarState,
+    );
+    const random = mockRandom([
+      0, 0, 0,
+      0, 0.999, 0.75,
+      0, 0.999, 0,
+    ]);
+
+    expect(lightConeSystem.pull()).toBe(makeFarewells);
+    expect(castoriceSystem.pull()).toBe(seele);
+    expect(castoriceSystem.isGuaranteed).toBe(true);
+    expect(castoriceSystem.pull()).toBe(castorice);
+
+    expect(lightConeSystem.goldItemRecordList.map(record => record.item)).toEqual([
+      makeFarewells,
+    ]);
+    expect(castoriceSystem.goldItemRecordList.map(record => record.item)).toEqual([
+      seele,
+      castorice,
+    ]);
+    expect(castoriceSystem.goldItemRecordList.map(record => record.isMissed)).toEqual([
+      true,
+      false,
+    ]);
+    expect(random).toHaveBeenCalledTimes(9);
+  });
+
+  it('carries gold pity, guarantee, records, and history between banners', () => {
+    const state = new GachaSessionState();
+    const featuredA = item('Featured A', ItemRarity.Gold);
+    const featuredB = item('Featured B', ItemRarity.Gold);
+    const systemA = createSharedEventSystem(state, featuredA, eventPurple);
+    const systemB = createSharedEventSystem(state, featuredB, eventPurple);
+    const random = mockRandom([
+      0, 0.999, 0.75,
+      0, 0.999, 0,
+    ]);
+
+    expect(systemA.pull()).toBe(celestialGold);
+    expect(systemB.isGuaranteed).toBe(true);
+    expect(systemB.pull()).toBe(featuredB);
+
+    expect(systemA.History).toEqual([celestialGold, featuredB]);
+    expect(systemB.History).toBe(systemA.History);
+    expect(systemA.goldItemRecordList).toEqual([
+      { item: celestialGold, pullsSinceLastGold: 1, isMissed: true },
+      { item: featuredB, pullsSinceLastGold: 1, isMissed: false },
+    ]);
+    expect(systemA.isGuaranteed).toBe(false);
+    expect(random).toHaveBeenCalledTimes(6);
+  });
+
+  it('carries purple pity and guarantee between banners', () => {
+    const state = new GachaSessionState();
+    const featuredPurpleA = item('Featured Purple A', ItemRarity.Purple);
+    const featuredPurpleB = item('Featured Purple B', ItemRarity.Purple);
+    const systemA = createSharedEventSystem(state, eventGold, featuredPurpleA);
+    const systemB = createSharedEventSystem(state, eventGold, featuredPurpleB);
+    const random = mockRandom([
+      0.999, 0, 0.999, 0.75,
+      0.999, 0, 0.999, 0,
+    ]);
+
+    expect(systemA.pull()).toBe(purpleLightCone);
+    expect(systemB.nonGoldGachaCount).toBe(1);
+    expect(systemB.isPurpleGuaranteed).toBe(true);
+    expect(systemB.pull()).toBe(featuredPurpleB);
+
+    expect(systemA.History).toEqual([purpleLightCone, featuredPurpleB]);
+    expect(systemA.nonGoldGachaCount).toBe(2);
+    expect(systemA.nonPurpleGachaCount).toBe(0);
+    expect(systemA.isPurpleGuaranteed).toBe(false);
+    expect(random).toHaveBeenCalledTimes(8);
   });
 });

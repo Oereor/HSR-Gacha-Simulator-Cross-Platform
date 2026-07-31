@@ -81,8 +81,41 @@ function onDeleteCancel() {
 
 <template>
   <div class="bg-card-bg border border-card-border rounded-lg p-3">
-    <div class="text-text-primary text-sm font-semibold mb-2">
-      {{ l10n.get('ui.group.banner_selection') }}
+    <div class="flex items-center justify-between gap-3 mb-2">
+      <div class="text-text-primary text-sm font-semibold">
+        {{ l10n.get('ui.group.banner_selection') }}
+      </div>
+      <div
+        v-if="gacha.supportsSharedPity"
+        class="flex rounded-md border border-card-border overflow-hidden shrink-0"
+      >
+        <button
+          type="button"
+          :aria-pressed="gacha.pityMode === 'individual'"
+          @click="gacha.setPityMode('individual')"
+          :class="[
+            'px-3 py-1 text-xs font-semibold cursor-pointer transition-colors',
+            gacha.pityMode === 'individual'
+              ? 'bg-btn-active text-white'
+              : 'bg-card-bg text-text-dim hover:text-white hover:bg-btn-hover'
+          ]"
+        >
+          {{ l10n.get('ui.pity_mode.individual') }}
+        </button>
+        <button
+          type="button"
+          :aria-pressed="gacha.pityMode === 'shared'"
+          @click="gacha.setPityMode('shared')"
+          :class="[
+            'px-3 py-1 text-xs font-semibold border-l border-card-border cursor-pointer transition-colors',
+            gacha.pityMode === 'shared'
+              ? 'bg-btn-active text-white'
+              : 'bg-card-bg text-text-dim hover:text-white hover:bg-btn-hover'
+          ]"
+        >
+          {{ l10n.get('ui.pity_mode.shared') }}
+        </button>
+      </div>
     </div>
     <div class="flex items-center gap-1">
       <button

@@ -1,7 +1,15 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import { GachaSystem } from '@/engine/GachaSystem';
-import { GachaType, ItemType, ItemRarity, ElementType, type ItemData, type CustomPoolConfigDto } from '@/types';
+import { ref, computed, reactive } from 'vue';
+import { GachaSessionState, GachaSystem } from '@/engine/GachaSystem';
+import {
+  GachaType,
+  ItemType,
+  ItemRarity,
+  ElementType,
+  type ItemData,
+  type CustomPoolConfigDto,
+  type PityMode,
+} from '@/types';
 import { loadFromFile, buildMasterLookup, loadEventPoolConfigs, toItemData } from '@/services/usePoolDataService';
 import { useLocalizationService } from '@/services/useLocalizationService';
 import { rarityToStars as rarityToStarsFn } from '@/composables/useRarityColors';
@@ -14,8 +22,10 @@ const l10n = useLocalizationService();
  * Replaces BannerViewModel.
  */
 export interface BannerDescriptor {
-  /** The GachaSystem instance backing this banner. */
+  /** The independent GachaSystem instance backing this banner. */
   system: GachaSystem;
+  /** Event-only system backed by the shared state for this banner type. */
+  sharedSystem?: GachaSystem;
   /** Stable key for localization, e.g. "cyrene_avatar". */
   bannerKey: string;
   /** Localized display name (reactive). */
@@ -47,6 +57,21 @@ export const useGachaStore = defineStore('gacha', () => {
   let standardPurpleItems: readonly ItemData[] = [];
   let standardBlueItems: readonly ItemData[] = [];
 
+  // ── Pity mode ──────────────────────────────────────────────────
+  const PITY_MODE_STORAGE_KEY = 'hsr-gacha-simulator:pityMode';
+
+  function loadPityMode(): PityMode {
+    try {
+      const saved = localStorage.getItem(PITY_MODE_STORAGE_KEY);
+      if (saved === 'individual' || saved === 'shared') return saved;
+    } catch { /* best-effort */ }
+    return 'individual';
+  }
+
+  const pityMode = ref<PityMode>(loadPityMode());
+  const sharedAvatarState = reactive(new GachaSessionState());
+  const sharedLightConeState = reactive(new GachaSessionState());
+
   // ── Banners ────────────────────────────────────────────────────
   /** All banner descriptors (ordinary, all-gold, event banners). */
   const banners = ref<BannerDescriptor[]>([]);
@@ -61,8 +86,18 @@ export const useGachaStore = defineStore('gacha', () => {
   const selectedBanner = computed(() =>
     banners.value[selectedBannerIndex.value] ?? null
   );
+  const supportsSharedPity = computed(() =>
+    selectedBanner.value?.sharedSystem !== undefined
+  );
+  const effectivePityMode = computed<PityMode>(() =>
+    pityMode.value === 'shared' && supportsSharedPity.value
+      ? 'shared'
+      : 'individual'
+  );
   const currentSystem = computed(() =>
-    selectedBanner.value?.system ?? null
+    effectivePityMode.value === 'shared'
+      ? selectedBanner.value?.sharedSystem ?? null
+      : selectedBanner.value?.system ?? null
   );
   // ── History ────────────────────────────────────────────────────
   /** Rows displayed in the history table (newest first). */
@@ -132,6 +167,7 @@ export const useGachaStore = defineStore('gacha', () => {
         goldPool: readonly ItemData[],
         eventGold: ItemData[],
         eventPurple: ItemData[],
+        state?: GachaSessionState,
       ): GachaSystem {
         return new GachaSystem(
           type,
@@ -140,6 +176,7 @@ export const useGachaStore = defineStore('gacha', () => {
           standardPurpleItems,
           eventPurple,
           standardBlueItems,
+          state,
         );
       }
 
@@ -182,6 +219,15 @@ export const useGachaStore = defineStore('gacha', () => {
 
         result.push({
           system: createSystem(gachaType, goldPool, eventGold, eventPurple),
+          sharedSystem: createSystem(
+            gachaType,
+            goldPool,
+            eventGold,
+            eventPurple,
+            gachaType === GachaType.EventAvatar
+              ? sharedAvatarState
+              : sharedLightConeState,
+          ),
           bannerKey: config.BannerKey,
           displayName: l10n.get(`ui.banner.${config.BannerKey}`),
         });
@@ -200,6 +246,22 @@ export const useGachaStore = defineStore('gacha', () => {
   // ═══════════════════════════════════════════════════════════════
   //  Banner switching
   // ═══════════════════════════════════════════════════════════════
+
+  function setPityMode(mode: PityMode): void {
+    if (mode !== 'individual' && mode !== 'shared') return;
+    if (pityMode.value === mode) return;
+
+    pityMode.value = mode;
+    try {
+      localStorage.setItem(PITY_MODE_STORAGE_KEY, mode);
+    } catch { /* best-effort */ }
+
+    tenPullResults.value = [];
+    currentResultIndex.value = -1;
+    selectedHistoryIndex.value = -1;
+    reloadAllHistory();
+    statusText.value = l10n.get('ui.status.ready');
+  }
 
   function selectBanner(index: number): void {
     if (index < 0 || index >= banners.value.length) return;
@@ -255,17 +317,29 @@ export const useGachaStore = defineStore('gacha', () => {
   //  Reset
   // ═══════════════════════════════════════════════════════════════
 
-  function resetCurrentBanner(): void {
+  function resetActivePity(): void {
     const sys = currentSystem.value;
     if (!sys) return;
-    sys.reset();
+
+    if (effectivePityMode.value === 'shared') {
+      sharedAvatarState.reset();
+      sharedLightConeState.reset();
+      statusText.value = l10n.get('ui.status.shared_pity_reset');
+    } else {
+      sys.reset();
+      const bannerName = selectedBanner.value?.displayName
+        ?? l10n.get('ui.banner.ordinary');
+      statusText.value = l10n.get('ui.status.banner_reset', bannerName);
+    }
+
     tenPullResults.value = [];
-    const bannerName = selectedBanner.value?.displayName ?? l10n.get('ui.banner.ordinary');
     currentResultIndex.value = -1;
     selectedHistoryIndex.value = -1;
     historyRows.value = [];
-    statusText.value = l10n.get('ui.status.banner_reset', bannerName);
   }
+
+  /** Backward-compatible alias for callers using the previous action name. */
+  const resetCurrentBanner = resetActivePity;
 
   function closeTenPullPanel(): void {
     const system = currentSystem.value;
@@ -389,6 +463,17 @@ export const useGachaStore = defineStore('gacha', () => {
       eventPurple,
       standardBlueItems,
     );
+    const sharedSystem = new GachaSystem(
+      gachaType,
+      goldPool,
+      eventGold,
+      standardPurpleItems,
+      eventPurple,
+      standardBlueItems,
+      gachaType === GachaType.EventAvatar
+        ? sharedAvatarState
+        : sharedLightConeState,
+    );
 
     const bannerKey = `custom_${config.id}`;
     const displayName = config.customTitle
@@ -396,6 +481,7 @@ export const useGachaStore = defineStore('gacha', () => {
 
     banners.value.push({
       system: sys,
+      sharedSystem,
       bannerKey,
       displayName,
       isCustom: true,
@@ -447,12 +533,13 @@ export const useGachaStore = defineStore('gacha', () => {
 
   return {
     // State
-    banners, selectedBannerIndex, isLoaded, loadError,
+    banners, selectedBannerIndex, isLoaded, loadError, pityMode,
     historyRows, currentResultIndex, selectedHistoryIndex, statusText,
     // Computed
-    selectedBanner, currentSystem,
+    selectedBanner, currentSystem, effectivePityMode, supportsSharedPity,
     // Actions
-    initialize, selectBanner, pull, resetCurrentBanner,
+    initialize, selectBanner, setPityMode, pull,
+    resetActivePity, resetCurrentBanner,
     navigatePrev, navigateNext, navigateTo, reloadAllHistory,
     addCustomBanner, removeCustomBanner,
     tenPullResults, tenPullPanelEnabled, closeTenPullPanel, setTenPullPanelEnabled,
