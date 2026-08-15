@@ -428,7 +428,7 @@
     {
         "banner-key":   "himekoNova_avatar",
         "banner-title": "Himeko Nova (Avatar)",
-        "enabled": true,
+        "enabled": false,
         "items": [
             {
                 "type": "Avatar",
@@ -455,7 +455,7 @@
     {
         "banner-key":   "himekoNova_lc",
         "banner-title": "Himeko Nova (LC)",
-        "enabled": true,
+        "enabled": false,
         "items": [
             {
                 "type": "LightCone",
@@ -482,7 +482,7 @@
     {
         "banner-key":   "rinTohsaka_avatar",
         "banner-title": "Rin Tohsaka (Avatar)",
-        "enabled": true,
+        "enabled": false,
         "items": [
             {
                 "type": "Avatar",
@@ -494,7 +494,7 @@
     {
         "banner-key":   "rinTohsaka_lc",
         "banner-title": "Rin Tohsaka (LC)",
-        "enabled": true,
+        "enabled": false,
         "items": [
             {
                 "type": "LightCone",
@@ -506,7 +506,7 @@
     {
         "banner-key":   "gilgamesh_avatar",
         "banner-title": "Gilgamesh (Avatar)",
-        "enabled": true,
+        "enabled": false,
         "items": [
             {
                 "type": "Avatar",
@@ -518,12 +518,120 @@
     {
         "banner-key":   "gilgamesh_lc",
         "banner-title": "Gilgamesh (LC)",
-        "enabled": true,
+        "enabled": false,
         "items": [
             {
                 "type": "LightCone",
                 "rarity": "Gold",
                 "name": "I Am As You Behold"
+            }
+        ]
+    },
+    {
+        "banner-key":   "robinSummeretto_avatar",
+        "banner-title": "Robin Summeretto (Avatar)",
+        "enabled": true,
+        "items": [
+            {
+                "type": "Avatar",
+                "rarity": "Gold",
+                "name": "Robin Summeretto"
+            },
+            {
+                "type": "Avatar",
+                "rarity": "Purple",
+                "name": "Dan Heng"
+            },
+            {
+                "type": "Avatar",
+                "rarity": "Purple",
+                "name": "Qingque"
+            },
+            {
+                "type": "Avatar",
+                "rarity": "Purple",
+                "name": "Gallagher"
+            }
+        ]
+    },
+    {
+        "banner-key":   "robinSummeretto_lc",
+        "banner-title": "Robin Summeretto (LC)",
+        "enabled": true,
+        "items": [
+            {
+                "type": "LightCone",
+                "rarity": "Gold",
+                "name": "Rise and Sing"
+            },
+            {
+                "type": "LightCone",
+                "rarity": "Purple",
+                "name": "Dream's Montage"
+            },
+            {
+                "type": "LightCone",
+                "rarity": "Purple",
+                "name": "Geniuses' Greetings"
+            },
+            {
+                "type": "LightCone",
+                "rarity": "Purple",
+                "name": "A Little Getaway"
+            }
+        ]
+    },
+    {
+        "banner-key":   "aventurineWaveflair_avatar",
+        "banner-title": "Aventurine Waveflair (Avatar)",
+        "enabled": true,
+        "items": [
+            {
+                "type": "Avatar",
+                "rarity": "Gold",
+                "name": "Aventurine Waveflair"
+            },
+            {
+                "type": "Avatar",
+                "rarity": "Purple",
+                "name": "Sampo"
+            },
+            {
+                "type": "Avatar",
+                "rarity": "Purple",
+                "name": "Hook"
+            },
+            {
+                "type": "Avatar",
+                "rarity": "Purple",
+                "name": "Guinaifen"
+            }
+        ]
+    },
+    {
+        "banner-key":   "aventurineWaveflair_lc",
+        "banner-title": "Aventurine Waveflair (LC)",
+        "enabled": true,
+        "items": [
+            {
+                "type": "LightCone",
+                "rarity": "Gold",
+                "name": "Summer Rides the Surf"
+            },
+            {
+                "type": "LightCone",
+                "rarity": "Purple",
+                "name": "Only Silence Remains"
+            },
+            {
+                "type": "LightCone",
+                "rarity": "Purple",
+                "name": "Perfect Timing"
+            },
+            {
+                "type": "LightCone",
+                "rarity": "Purple",
+                "name": "The Story's Next Page"
             }
         ]
     }
