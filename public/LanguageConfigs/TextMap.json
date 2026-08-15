@@ -341,6 +341,22 @@
       "en": "Gilgamesh",
       "zh": "吉尔伽美什"
     },
+    "avatar.Robin Summeretto": {
+      "en": "Robin Summeretto",
+      "zh": "知更鸟·晴歌"
+    },
+    "avatar.Aventurine Waveflair": {
+      "en": "Aventurine Waveflair",
+      "zh": "砂金·戏浪"
+    },
+    "lightcone.Rise and Sing": {
+      "en": "Rise and Sing",
+      "zh": "你将起身歌唱"
+    },
+    "lightcone.Summer Rides the Surf": {
+      "en": "Summer Rides the Surf",
+      "zh": "向浪花掷下盛夏"
+    },
     "lightcone.Flickering Stars": {
       "en": "Flickering Stars",
       "zh": "星火悄然闪耀"
@@ -709,6 +725,10 @@
       "en": "The Story's Next Page",
       "zh": "故事的下一页"
     },
+    "lightcone.A Little Getaway": {
+      "en": "A Little Getaway",
+      "zh": "放个短假"
+    },
     "lightcone.Adversarial": {
       "en": "Adversarial",
       "zh": "相抗"
@@ -1055,6 +1075,22 @@
     "ui.banner.gilgamesh_lc": {
       "en": "Gilgamesh (LC)",
       "zh": "吉尔伽美什（光锥）"
+    },
+    "ui.banner.robinSummeretto_avatar": {
+      "en": "Robin Summeretto (Avatar)",
+      "zh": "知更鸟·晴歌（角色）"
+    },
+    "ui.banner.robinSummeretto_lc": {
+      "en": "Robin Summeretto (LC)",
+      "zh": "知更鸟·晴歌（光锥）"
+    },
+    "ui.banner.aventurineWaveflair_avatar": {
+      "en": "Aventurine Waveflair (Avatar)",
+      "zh": "砂金·戏浪（角色）"
+    },
+    "ui.banner.aventurineWaveflair_lc": {
+      "en": "Aventurine Waveflair (LC)",
+      "zh": "砂金·戏浪（光锥）"
     },
     "ui.banner.all_gold": {
       "en": "All Gold (Expanded Pool)",

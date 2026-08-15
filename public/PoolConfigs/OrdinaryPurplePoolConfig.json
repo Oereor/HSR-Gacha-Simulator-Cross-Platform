@@ -333,5 +333,11 @@
         "rarity": "Purple",
         "name": "The Story's Next Page",
         "path": "Remembrance"
+    },
+    {
+        "type": "LightCone",
+        "rarity": "Purple",
+        "name": "A Little Getaway",
+        "path": "Elation"
     }
 ]

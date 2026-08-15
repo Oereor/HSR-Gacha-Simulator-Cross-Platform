@@ -433,6 +433,20 @@
         "path": "Destruction",
         "element-type": "Lightning"
     },
+    {
+        "type": "Avatar",
+        "rarity": "Gold",
+        "name": "Robin Summeretto",
+        "path": "Remembrance",
+        "element-type": "Wind"
+    },
+    {
+        "type": "Avatar",
+        "rarity": "Gold",
+        "name": "Aventurine Waveflair",
+        "path": "Elation",
+        "element-type": "Quantum"
+    },
 
     {
         "type": "LightCone",
@@ -805,5 +819,17 @@
         "rarity": "Gold",
         "name": "I Am As You Behold",
         "path": "Destruction"
+    },
+    {
+        "type": "LightCone",
+        "rarity": "Gold",
+        "name": "Rise and Sing",
+        "path": "Remembrance"
+    },
+    {
+        "type": "LightCone",
+        "rarity": "Gold",
+        "name": "Summer Rides the Surf",
+        "path": "Elation"
     }
 ]
